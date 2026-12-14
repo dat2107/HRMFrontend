@@ -12,7 +12,7 @@ const ADDRESS_PAIRS = [
   { provinceKey: 'province', districtKey: 'district' },
   { provinceKey: 'tempProvince', districtKey: 'tempDistrict' },
 ] as const
-const ADDRESS_FIELD_KEYS = new Set(ADDRESS_PAIRS.flatMap((p) => [p.provinceKey, p.districtKey]))
+const ADDRESS_FIELD_KEYS = new Set<string>(ADDRESS_PAIRS.flatMap((p) => [p.provinceKey, p.districtKey]))
 
 export default function DashboardPage() {
   const { t } = useTranslation()

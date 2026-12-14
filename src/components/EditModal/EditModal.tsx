@@ -57,6 +57,11 @@ export default function EditModal({
 
     if (!newVal.trim()) return
 
+    if (!isOptionalUpload && !fileData) {
+      setError(t('editModal.fileRequired'))
+      return
+    }
+
     setLoading(true)
     try {
       await employeeApi.submitUpdateRequest({
@@ -129,22 +134,22 @@ export default function EditModal({
               )}
             </div>
 
-            {isOptionalUpload && (
-              <div className={styles.formGroup}>
-                <label className={styles.label}>
-                  {t('editModal.file')}
-                  <span style={{ fontWeight: 400, color: '#9ca3af' }}> ({t('common.optional')})</span>
-                </label>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  className={styles.fileInput}
-                  accept=".jpg,.jpeg,.png,.pdf"
-                  onChange={handleFileChange}
-                />
-                <div className={styles.fileHint}>{t('editModal.fileHint')}</div>
-              </div>
-            )}
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                {t('editModal.file')}
+                <span style={{ fontWeight: 400, color: '#9ca3af' }}>
+                  {' '}({isOptionalUpload ? t('common.optional') : t('common.required')})
+                </span>
+              </label>
+              <input
+                ref={fileRef}
+                type="file"
+                className={styles.fileInput}
+                accept=".jpg,.jpeg,.png,.pdf"
+                onChange={handleFileChange}
+              />
+              <div className={styles.fileHint}>{t('editModal.fileHint')}</div>
+            </div>
 
             {error && <div className={styles.error}>⚠️ {error}</div>}
 

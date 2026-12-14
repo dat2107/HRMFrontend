@@ -58,7 +58,7 @@ export interface CategoryPeriod {
   period: string
   feedbackType: string
   customOptions: string
-  isPriority: boolean
+  priority: boolean
 }
 
 export interface FeedbackState {

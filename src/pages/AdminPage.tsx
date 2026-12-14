@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { adminApi } from '../api/employee'
 import type { UpdateRequest } from '../types'
 import { STATUS_FILTERS } from '../constants'
+import { downloadBlob } from '../utils/download'
 import styles from '../css/AdminPage.module.css'
 
 export default function AdminPage() {
@@ -15,9 +16,14 @@ export default function AdminPage() {
   const [actionLoading, setActionLoading] = useState<number | null>(null)
   const [rejectModal, setRejectModal] = useState<{ id: number; employeeName: string; fieldLabel: string } | null>(null)
   const [rejectNote, setRejectNote] = useState('')
+  const [selectedIds, setSelectedIds] = useState<number[]>([])
+  const [bulkRejectModal, setBulkRejectModal] = useState(false)
+  const [bulkRejectNote, setBulkRejectNote] = useState('')
+  const [bulkLoading, setBulkLoading] = useState(false)
 
   useEffect(() => {
     loadRequests()
+    setSelectedIds([])
   }, [filter])
 
   const loadRequests = async () => {
@@ -29,6 +35,66 @@ export default function AdminPage() {
       console.error(err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const pendingRequests = requests.filter((r) => r.status === 'PENDING')
+
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id])
+  }
+
+  const toggleSelectAll = () => {
+    setSelectedIds((prev) =>
+      prev.length === pendingRequests.length ? [] : pendingRequests.map((r) => r.id)
+    )
+  }
+
+  const handleBulkApprove = async () => {
+    if (selectedIds.length === 0) return
+    if (!confirm(t('admin.bulkApproveConfirm', { count: selectedIds.length }))) return
+    setBulkLoading(true)
+    try {
+      await adminApi.approveBulk(selectedIds)
+      toast.success(t('admin.bulkApproveSuccess'))
+      setSelectedIds([])
+      loadRequests()
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || t('common.error'))
+    } finally {
+      setBulkLoading(false)
+    }
+  }
+
+  const handleBulkReject = async () => {
+    if (selectedIds.length === 0) return
+    setBulkLoading(true)
+    try {
+      await adminApi.rejectBulk(selectedIds, bulkRejectNote)
+      toast.success(t('admin.bulkRejectSuccess'))
+      setSelectedIds([])
+      setBulkRejectModal(false)
+      setBulkRejectNote('')
+      loadRequests()
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || t('common.error'))
+    } finally {
+      setBulkLoading(false)
+    }
+  }
+
+  const [exporting, setExporting] = useState(false)
+
+  const handleExport = async (format: 'excel' | 'pdf') => {
+    setExporting(true)
+    try {
+      const res = format === 'excel' ? await adminApi.exportExcel(filter) : await adminApi.exportPdf(filter)
+      const ext = format === 'excel' ? 'xlsx' : 'pdf'
+      downloadBlob(res.data, `update-requests-${filter.toLowerCase()}.${ext}`)
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || t('common.error'))
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -88,17 +154,41 @@ export default function AdminPage() {
     <div>
       <h1 className={styles.pageTitle}>📋 {t('admin.title')}</h1>
 
-      <div className={styles.filterBar}>
-        {STATUS_FILTERS.map((f) => (
-          <button
-            key={f}
-            className={`${styles.filterBtn} ${filter === f ? styles.filterBtnActive : ''}`}
-            onClick={() => setFilter(f)}
-          >
-            {filterLabel(f)}
+      <div className={styles.filterBar} style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {STATUS_FILTERS.map((f) => (
+            <button
+              key={f}
+              className={`${styles.filterBtn} ${filter === f ? styles.filterBtnActive : ''}`}
+              onClick={() => setFilter(f)}
+            >
+              {filterLabel(f)}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button className="btn-secondary" onClick={() => handleExport('excel')} disabled={exporting}>
+            📊 {t('admin.exportExcel')}
           </button>
-        ))}
+          <button className="btn-secondary" onClick={() => handleExport('pdf')} disabled={exporting}>
+            📄 {t('admin.exportPdf')}
+          </button>
+        </div>
       </div>
+
+      {filter === 'PENDING' && selectedIds.length > 0 && (
+        <div className={styles.filterBar} style={{ alignItems: 'center' }}>
+          <span style={{ fontSize: '0.875rem', color: '#374151', marginRight: '0.25rem' }}>
+            {t('admin.selectedCount', { count: selectedIds.length })}
+          </span>
+          <button className={styles.approveBtn} onClick={handleBulkApprove} disabled={bulkLoading}>
+            ✅ {t('admin.bulkApprove')}
+          </button>
+          <button className={styles.rejectBtn} onClick={() => setBulkRejectModal(true)} disabled={bulkLoading}>
+            ❌ {t('admin.bulkReject')}
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <div className={styles.loading}>⏳ {t('common.loading')}</div>
@@ -109,6 +199,16 @@ export default function AdminPage() {
           <table className={styles.table}>
             <thead>
               <tr>
+                {filter === 'PENDING' && (
+                  <th>
+                    <input
+                      type="checkbox"
+                      checked={pendingRequests.length > 0 && selectedIds.length === pendingRequests.length}
+                      onChange={toggleSelectAll}
+                      aria-label={t('admin.selectAll')}
+                    />
+                  </th>
+                )}
                 <th>{t('admin.colEmployee')}</th>
                 <th>{t('admin.colField')}</th>
                 <th>{t('admin.colOldValue')}</th>
@@ -122,6 +222,17 @@ export default function AdminPage() {
             <tbody>
               {requests.map((req) => (
                 <tr key={req.id}>
+                  {filter === 'PENDING' && (
+                    <td>
+                      {req.status === 'PENDING' && (
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(req.id)}
+                          onChange={() => toggleSelect(req.id)}
+                        />
+                      )}
+                    </td>
+                  )}
                   <td>
                     <div className={styles.empName}>{req.employeeName}</div>
                     <div className={styles.empId}>{req.employeeId}</div>
@@ -201,6 +312,42 @@ export default function AdminPage() {
                   className={styles.rejectConfirmBtn}
                   onClick={handleReject}
                   disabled={actionLoading !== null}
+                >
+                  {t('admin.rejectConfirm')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {bulkRejectModal && (
+        <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && setBulkRejectModal(false)}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <span>❌ {t('admin.bulkRejectTitle')}</span>
+              <button className={styles.closeBtn} onClick={() => setBulkRejectModal(false)}>✕</button>
+            </div>
+            <div className={styles.modalBody}>
+              <p className={styles.modalInfo}>
+                {t('admin.selectedCount', { count: selectedIds.length })}
+              </p>
+              <label className={styles.label}>{t('admin.rejectNote')}</label>
+              <textarea
+                className={styles.textarea}
+                rows={4}
+                value={bulkRejectNote}
+                onChange={(e) => setBulkRejectNote(e.target.value)}
+                placeholder={t('admin.rejectNotePlaceholder')}
+              />
+              <div className={styles.modalFooter}>
+                <button className="btn-secondary" onClick={() => setBulkRejectModal(false)}>
+                  {t('common.cancel')}
+                </button>
+                <button
+                  className={styles.rejectConfirmBtn}
+                  onClick={handleBulkReject}
+                  disabled={bulkLoading}
                 >
                   {t('admin.rejectConfirm')}
                 </button>

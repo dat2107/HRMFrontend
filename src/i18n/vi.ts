@@ -73,6 +73,16 @@ const vi = {
     approveSuccess: 'Đã duyệt yêu cầu!',
     rejectSuccess: 'Đã từ chối yêu cầu!',
     adminNote: 'Ghi chú admin',
+    selectAll: 'Chọn tất cả',
+    selectedCount: 'Đã chọn {{count}} yêu cầu',
+    bulkApprove: 'Duyệt hàng loạt',
+    bulkReject: 'Từ chối hàng loạt',
+    bulkApproveConfirm: 'Duyệt {{count}} yêu cầu đã chọn?',
+    bulkApproveSuccess: 'Đã duyệt các yêu cầu đã chọn!',
+    bulkRejectSuccess: 'Đã từ chối các yêu cầu đã chọn!',
+    bulkRejectTitle: 'Từ chối hàng loạt',
+    exportExcel: 'Xuất Excel',
+    exportPdf: 'Xuất PDF',
   },
   // Profile
   profile: {
@@ -128,6 +138,7 @@ const vi = {
     searchBtn: 'Tra cứu',
     noData: 'Không tìm thấy dữ liệu.',
     exportExcel: 'Xuất Excel',
+    exportPdf: 'Xuất PDF',
     feedbackConfirm: 'Xác nhận đúng',
     feedbackReject: 'Báo sai',
     feedbackOption: 'Chọn phương án',
@@ -151,6 +162,7 @@ const vi = {
     search: 'Tìm kiếm',
     noResult: 'Không có kết quả',
     optional: 'Không bắt buộc',
+    required: 'Bắt buộc',
   },
   // Language
   language: {

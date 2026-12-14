@@ -5,6 +5,7 @@ import { adminApi, lookupApi } from '../api/employee'
 import { useAuth } from '../contexts/AuthContext'
 import type { CategoryPeriod, FeedbackState } from '../types'
 import { FEEDBACK_TYPES } from '../constants'
+import { downloadBlob } from '../utils/download'
 import styles from '../css/LookupPage.module.css'
 
 export default function LookupPage() {
@@ -36,15 +37,68 @@ export default function LookupPage() {
   const [uploadLoading, setUploadLoading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const doSearch = async (period: CategoryPeriod) => {
+    setLoading(true)
+    setTableData(null)
+    try {
+      const [fbRes, dataRes] = await Promise.allSettled([
+        lookupApi.getFeedback(period.categoryId),
+        lookupApi.getCategoryData(period.categoryId),
+      ])
+
+      if (fbRes.status === 'fulfilled') {
+        const fb = fbRes.value.data.data
+        setFeedbacks((prev) => ({
+          ...prev,
+          [period.categoryId]: { status: fb.status, note: fb.note },
+        }))
+      }
+
+      if (dataRes.status === 'fulfilled') {
+        const d = dataRes.value.data.data
+        if (d.headers && d.headers.length > 0) setTableData(d)
+      }
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const loadCategories = () => {
     lookupApi.getCategories().then((res) => {
-      setCategories(res.data.data)
+      const data = res.data.data as Record<string, CategoryPeriod[]>
+      setCategories(data)
+
+      // Ưu tiên hiển thị: tự động load tài liệu được đánh dấu ưu tiên (nếu có)
+      for (const [catName, periods] of Object.entries(data)) {
+        const priorityIdx = periods.findIndex((p) => p.priority)
+        if (priorityIdx !== -1) {
+          setSelectedCategory(catName)
+          setSelectedPeriodIdx(String(priorityIdx))
+          doSearch(periods[priorityIdx])
+          return
+        }
+      }
     }).catch(console.error)
   }
 
   useEffect(() => {
     loadCategories()
   }, [])
+
+  const handleCategoryChange = (cat: string) => {
+    setSelectedCategory(cat)
+    const periods = categories[cat] || []
+    // Nếu loại tài liệu chỉ có 1 thời điểm thì hiển thị luôn kết quả, không bắt chọn
+    if (periods.length === 1) {
+      setSelectedPeriodIdx('0')
+      doSearch(periods[0])
+    } else {
+      setSelectedPeriodIdx('')
+      setTableData(null)
+    }
+  }
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -86,32 +140,26 @@ export default function LookupPage() {
     ? categories[selectedCategory]?.[parseInt(selectedPeriodIdx)]
     : null
 
-  const handleSearch = async () => {
+  const handleSearch = () => {
     if (!currentPeriod) return
-    setLoading(true)
-    setTableData(null)
+    doSearch(currentPeriod)
+  }
+
+  const [exporting, setExporting] = useState(false)
+
+  const handleExport = async (format: 'excel' | 'pdf') => {
+    if (!currentPeriod) return
+    setExporting(true)
     try {
-      const [fbRes, dataRes] = await Promise.allSettled([
-        lookupApi.getFeedback(currentPeriod.categoryId),
-        lookupApi.getCategoryData(currentPeriod.categoryId),
-      ])
-
-      if (fbRes.status === 'fulfilled') {
-        const fb = fbRes.value.data.data
-        setFeedbacks((prev) => ({
-          ...prev,
-          [currentPeriod.categoryId]: { status: fb.status, note: fb.note },
-        }))
-      }
-
-      if (dataRes.status === 'fulfilled') {
-        const d = dataRes.value.data.data
-        if (d.headers && d.headers.length > 0) setTableData(d)
-      }
-    } catch (err) {
-      console.error(err)
+      const res = format === 'excel'
+        ? await lookupApi.exportExcel(currentPeriod.categoryId)
+        : await lookupApi.exportPdf(currentPeriod.categoryId)
+      const ext = format === 'excel' ? 'xlsx' : 'pdf'
+      downloadBlob(res.data, `lookup-${currentPeriod.categoryId}.${ext}`)
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || t('common.error'))
     } finally {
-      setLoading(false)
+      setExporting(false)
     }
   }
 
@@ -258,7 +306,7 @@ export default function LookupPage() {
                     <option key={ft} value={ft}>
                       {ft === 'NONE' ? t('lookupUpload.feedbackNone')
                         : ft === 'CONFIRM' ? t('lookupUpload.feedbackConfirm')
-                        : t('lookupUpload.feedbackCustom')}
+                          : t('lookupUpload.feedbackCustom')}
                     </option>
                   ))}
                 </select>
@@ -320,7 +368,8 @@ export default function LookupPage() {
             <select
               className="input-field"
               value={selectedCategory}
-              onChange={(e) => { setSelectedCategory(e.target.value); setSelectedPeriodIdx('') }}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              aria-label={t('lookup.title')}
             >
               <option value="">{t('lookup.selectCategory')}</option>
               {Object.keys(categories).map((cat) => (
@@ -356,7 +405,27 @@ export default function LookupPage() {
             <span className={styles.resultsTitle}>
               📊 {selectedCategory} — {currentPeriod.period}
             </span>
-            {renderFeedbackControls(currentPeriod)}
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              {tableData && tableData.rows.length > 0 && (
+                <>
+                  <button
+                    className="btn-secondary"
+                    onClick={() => handleExport('excel')}
+                    disabled={exporting}
+                  >
+                    📊 {t('lookup.exportExcel')}
+                  </button>
+                  <button
+                    className="btn-secondary"
+                    onClick={() => handleExport('pdf')}
+                    disabled={exporting}
+                  >
+                    📄 {t('lookup.exportPdf')}
+                  </button>
+                </>
+              )}
+              {renderFeedbackControls(currentPeriod)}
+            </div>
           </div>
 
           {loading && <div className={styles.tableLoading}>⏳ {t('common.loading')}</div>}
@@ -365,16 +434,29 @@ export default function LookupPage() {
             tableData.rows.length === 0 ? (
               <div className={styles.noData}>{t('lookup.noData')}</div>
             ) : (
-              tableData.rows.map((row, idx) => (
-                <div key={idx} className={styles.kvCard}>
-                  {tableData.headers.map((h) => (
-                    <div key={h} className={styles.kvRow}>
-                      <span className={styles.kvLabel}>{h}</span>
-                      <span className={styles.kvValue}>{row[h] ?? '—'}</span>
-                    </div>
-                  ))}
-                </div>
-              ))
+              <div className={styles.tableWrapper}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      {tableData.headers.map((header) => (
+                        <th key={header}>{header}</th>
+                      ))}
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {tableData.rows.map((row, index) => (
+                      <tr key={index}>
+                        {tableData.headers.map((header) => (
+                          <td key={header}>
+                            {row[header] ?? "—"}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )
           )}
 
