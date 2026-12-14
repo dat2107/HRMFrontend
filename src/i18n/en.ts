@@ -106,6 +106,7 @@ const en = {
     successMsg: 'Request submitted successfully!',
     fileRequired: 'Please attach a supporting document.',
     fileTooLarge: 'File too large (Max 5MB).',
+    noChange: 'No value has been changed.',
   },
   lookupUpload: {
     title: 'Upload Lookup Data',

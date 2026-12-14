@@ -106,6 +106,7 @@ const jp = {
     successMsg: 'リクエストが正常に送信されました！',
     fileRequired: '証明書類を添付してください。',
     fileTooLarge: 'ファイルが大きすぎます（最大5MB）。',
+    noChange: '値が変更されていません。',
   },
   lookupUpload: {
     title: '照会データのアップロード',

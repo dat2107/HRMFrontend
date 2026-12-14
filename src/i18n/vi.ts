@@ -111,6 +111,7 @@ const vi = {
     successMsg: 'Đã gửi yêu cầu thành công!',
     fileRequired: 'Vui lòng đính kèm tài liệu minh chứng.',
     fileTooLarge: 'File quá lớn (Tối đa 5MB).',
+    noChange: 'Bạn chưa thay đổi giá trị nào.',
   },
   // Lookup Upload (admin)
   lookupUpload: {
