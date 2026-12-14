@@ -72,26 +72,37 @@ export default function AddressPairModal({
       return
     }
 
+    // The server rejects a request whose value did not change, so send changed fields only
+    const changes = [
+      { field: provinceField, newVal: province },
+      { field: districtField, newVal: district },
+    ].filter(({ field, newVal }) => newVal !== field.value)
+
+    if (changes.length === 0) {
+      setError(t('editModal.noChange'))
+      return
+    }
+
+    if (!isOptionalUpload && !fileData) {
+      setError(t('editModal.fileRequired'))
+      return
+    }
+
     const filePayload = fileData
       ? { fileData: fileData.data, fileMimeType: fileData.mimeType, fileName: fileData.name }
       : {}
 
     setLoading(true)
     try {
-      await employeeApi.submitUpdateRequest({
-        fieldLabel: provinceField.label,
-        newVal: province,
-        oldVal: provinceField.value,
-        ...filePayload,
-      })
-      await employeeApi.submitUpdateRequest({
-        fieldLabel: districtField.label,
-        newVal: district,
-        oldVal: districtField.value,
-        ...filePayload,
-      })
-      onSuccess(provinceField.label, province)
-      onSuccess(districtField.label, district)
+      for (const { field, newVal } of changes) {
+        await employeeApi.submitUpdateRequest({
+          fieldLabel: field.label,
+          newVal,
+          oldVal: field.value,
+          ...filePayload,
+        })
+        onSuccess(field.label, newVal)
+      }
       onClose()
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } }
@@ -147,22 +158,22 @@ export default function AddressPairModal({
               </select>
             </div>
 
-            {isOptionalUpload && (
-              <div className={styles.formGroup}>
-                <label className={styles.label}>
-                  {t('editModal.file')}
-                  <span style={{ fontWeight: 400, color: '#9ca3af' }}> ({t('common.optional')})</span>
-                </label>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  className={styles.fileInput}
-                  accept=".jpg,.jpeg,.png,.pdf"
-                  onChange={handleFileChange}
-                />
-                <div className={styles.fileHint}>{t('editModal.fileHint')}</div>
-              </div>
-            )}
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                {t('editModal.file')}
+                <span style={{ fontWeight: 400, color: '#9ca3af' }}>
+                  {' '}({isOptionalUpload ? t('common.optional') : t('common.required')})
+                </span>
+              </label>
+              <input
+                ref={fileRef}
+                type="file"
+                className={styles.fileInput}
+                accept=".jpg,.jpeg,.png,.pdf"
+                onChange={handleFileChange}
+              />
+              <div className={styles.fileHint}>{t('editModal.fileHint')}</div>
+            </div>
 
             {error && <div className={styles.error}>⚠️ {error}</div>}
 
