@@ -29,6 +29,10 @@ apiClient.interceptors.response.use(
       localStorage.removeItem('hrm_user')
       window.location.href = '/login'
     }
+    // A temporary password only allows choosing a new one
+    if (err.response?.data?.code === 'MUST_CHANGE_PASSWORD' && window.location.pathname !== '/change-password') {
+      window.location.href = '/change-password?force=true'
+    }
     return Promise.reject(err)
   }
 )

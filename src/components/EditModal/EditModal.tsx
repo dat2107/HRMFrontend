@@ -57,6 +57,17 @@ export default function EditModal({
 
     if (!newVal.trim()) return
 
+    if ((field.key === 'email' || field.key === 'personalEmail')
+        && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(newVal.trim())) {
+      setError(t('editModal.invalidEmail'))
+      return
+    }
+    // en-CA formats a local date as yyyy-MM-dd, the value of a date input
+    if (field.key === 'birthDate' && newVal >= new Date().toLocaleDateString('en-CA')) {
+      setError(t('editModal.futureDate'))
+      return
+    }
+
     if (!isOptionalUpload && !fileData) {
       setError(t('editModal.fileRequired'))
       return
@@ -95,7 +106,7 @@ export default function EditModal({
         <div className={styles.body}>
           <div className={styles.fieldInfo}>
             <div className={styles.fieldLabel}>{t('editModal.field')}</div>
-            <div className={styles.fieldValue}>{field.label}</div>
+            <div className={styles.fieldValue}>{t(`fields.${field.key}`, field.label)}</div>
             <div className={styles.fieldLabel} style={{ marginTop: '0.5rem' }}>
               {t('editModal.oldValue')}
             </div>

@@ -122,15 +122,15 @@ export default function AddressPairModal({
 
         <div className={styles.body}>
           <div className={styles.fieldInfo}>
-            <div className={styles.fieldLabel}>{provinceField.label}</div>
+            <div className={styles.fieldLabel}>{t(`fields.${provinceField.key}`, provinceField.label)}</div>
             <div className={styles.fieldValue}>{provinceField.value || '—'}</div>
-            <div className={styles.fieldLabel} style={{ marginTop: '0.5rem' }}>{districtField.label}</div>
+            <div className={styles.fieldLabel} style={{ marginTop: '0.5rem' }}>{t(`fields.${districtField.key}`, districtField.label)}</div>
             <div className={styles.fieldValue}>{districtField.value || '—'}</div>
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
             <div className={styles.formGroup}>
-              <label className={styles.label}>{provinceField.label}</label>
+              <label className={styles.label}>{t(`fields.${provinceField.key}`, provinceField.label)}</label>
               <select
                 className="input-field"
                 value={province}
@@ -144,7 +144,7 @@ export default function AddressPairModal({
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>{districtField.label}</label>
+              <label className={styles.label}>{t(`fields.${districtField.key}`, districtField.label)}</label>
               <select
                 className="input-field"
                 value={district}

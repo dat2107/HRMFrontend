@@ -161,7 +161,7 @@ export default function DashboardPage() {
         <div className={styles.fieldsGrid}>
           {details.map((field) => (
             <div key={field.key} className={styles.fieldCard}>
-              <div className={styles.fieldLabel}>{field.label}</div>
+              <div className={styles.fieldLabel}>{t(`fields.${field.key}`, field.label)}</div>
               <div className={styles.fieldValue}>
                 {field.isPending ? (
                   <div className={styles.pendingValue}>
@@ -233,7 +233,7 @@ export default function DashboardPage() {
                   className={styles.pickerItem}
                   onClick={() => { setEditField(field); setSelectingField(false) }}
                 >
-                  <span className={styles.pickerItemLabel}>{field.label}</span>
+                  <span className={styles.pickerItemLabel}>{t(`fields.${field.key}`, field.label)}</span>
                   <span className={styles.pickerItemValue}>{field.value || '—'}</span>
                 </button>
               ))}
@@ -247,9 +247,9 @@ export default function DashboardPage() {
                 >
                   <div className={styles.pickerAddressLeft}>
                     <span className={styles.pickerItemLabel}>
-                      📍 {pair.province.label} + {pair.district.label}
+                      📍 {t(`fields.${pair.province.key}`, pair.province.label)} + {t(`fields.${pair.district.key}`, pair.district.label)}
                     </span>
-                    <span className={styles.pickerAddressHint}>Phải sửa cùng nhau</span>
+                    <span className={styles.pickerAddressHint}>{t('profile.editTogether')}</span>
                   </div>
                   <div className={styles.pickerAddressValues}>
                     <span>{pair.province.value || '—'}</span>

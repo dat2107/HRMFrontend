@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { adminApi } from '../api/employee'
 import type { UpdateRequest } from '../types'
-import { STATUS_FILTERS } from '../constants'
+import { STATUS_FILTERS, FIELD_KEY_BY_LABEL } from '../constants'
 import { downloadBlob } from '../utils/download'
 import styles from '../css/AdminPage.module.css'
 
@@ -250,7 +250,7 @@ export default function AdminPage() {
                       <div className={styles.empId}>{req.employeeId}</div>
                     </div>
                   </td>
-                  <td className={styles.fieldLabel} data-label={t('admin.colField')}><span>{req.fieldLabel}</span></td>
+                  <td className={styles.fieldLabel} data-label={t('admin.colField')}><span>{t(`fields.${FIELD_KEY_BY_LABEL[req.fieldLabel]}`, req.fieldLabel)}</span></td>
                   <td className={styles.oldVal} data-label={t('admin.colOldValue')}><span>{req.oldValue || '—'}</span></td>
                   <td className={styles.newVal} data-label={t('admin.colNewValue')}><span>{req.newValue || '—'}</span></td>
                   <td data-label={t('admin.colAttachment')}>
@@ -309,7 +309,7 @@ export default function AdminPage() {
             </div>
             <div className={styles.modalBody}>
               <p className={styles.modalInfo}>
-                <strong>{rejectModal.employeeName}</strong> — {rejectModal.fieldLabel}
+                <strong>{rejectModal.employeeName}</strong> — {t(`fields.${FIELD_KEY_BY_LABEL[rejectModal.fieldLabel]}`, rejectModal.fieldLabel)}
               </p>
               <label className={styles.label}>{t('admin.rejectNote')}</label>
               <textarea

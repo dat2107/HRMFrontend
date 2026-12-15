@@ -1,3 +1,26 @@
+export const FIELD_KEY_BY_LABEL: Record<string, string> = {
+  'Mã nhân viên': 'employeeId',
+  'Họ và tên': 'fullName',
+  'Phòng': 'department',
+  'Mã vị trí': 'positionCode',
+  'Email': 'email',
+  'Email cá nhân': 'personalEmail',
+  'Số điện thoại': 'phone',
+  'CCCD': 'idCard',
+  'Ngày sinh': 'birthDate',
+  'Giới tính': 'gender',
+  'Dân tộc': 'ethnicity',
+  'Tỉnh/TP thường trú': 'province',
+  'Phường/Xã thường trú': 'district',
+  'Tỉnh/TP tạm trú': 'tempProvince',
+  'Phường/Xã tạm trú': 'tempDistrict',
+  'Mã số thuế': 'taxCode',
+  'Số tài khoản ngân hàng': 'bankAccount',
+  'Tên ngân hàng': 'bankName',
+  'Mã BHXH': 'insuranceCode',
+  'Ngày vào làm': 'startDate',
+}
+
 export const STORAGE_KEYS = {
   TOKEN: 'hrm_token',
   USER: 'hrm_user',
