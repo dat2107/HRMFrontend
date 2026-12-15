@@ -43,11 +43,11 @@ export default function Layout() {
               </button>
             ))}
           </div>
-          <button className={styles.navBtn} onClick={() => navigate(ROUTES.CHANGE_PASSWORD)}>
-            🔑 {t('nav.changePassword')}
+          <button className={styles.navBtn} onClick={() => navigate(ROUTES.CHANGE_PASSWORD)} aria-label={t('nav.changePassword')} title={t('nav.changePassword')}>
+            🔑 <span className={styles.btnText}>{t('nav.changePassword')}</span>
           </button>
-          <button className={styles.navBtn} onClick={handleLogout}>
-            🚪 {t('nav.logout')}
+          <button className={styles.navBtn} onClick={handleLogout} aria-label={t('nav.logout')} title={t('nav.logout')}>
+            🚪 <span className={styles.btnText}>{t('nav.logout')}</span>
           </button>
         </div>
       </nav>

@@ -3,7 +3,8 @@ import axios from 'axios'
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8080',
   timeout: 15000,
-  headers: { 'Content-Type': 'application/json' },
+  // The ngrok header skips the free-tier warning page when the API is tunnelled
+  headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
 })
 
 // Inject token vào mọi request

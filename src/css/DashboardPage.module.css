@@ -380,3 +380,56 @@
     border-bottom: none;
   }
 }
+
+@media (max-width: 640px) {
+  .pageTitle {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .baseInfoCard {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .baseInfoText {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .sectionHeader {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .fieldCard {
+    padding: 0.875rem 1rem;
+  }
+
+  .confirmCard {
+    padding: 1rem;
+  }
+
+  .confirmBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pickerItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .pickerItemValue,
+  .pickerAddressValues {
+    max-width: 100%;
+    text-align: left;
+    align-items: flex-start;
+    white-space: normal;
+  }
+}

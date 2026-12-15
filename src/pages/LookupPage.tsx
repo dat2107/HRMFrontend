@@ -405,7 +405,7 @@ export default function LookupPage() {
             <span className={styles.resultsTitle}>
               📊 {selectedCategory} — {currentPeriod.period}
             </span>
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div className={styles.resultsActions}>
               {tableData && tableData.rows.length > 0 && (
                 <>
                   <button

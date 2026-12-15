@@ -129,3 +129,13 @@
   background: #eff6ff;
   font-weight: 600;
 }
+
+@media (max-width: 420px) {
+  .header {
+    padding: 1.5rem 1rem;
+  }
+
+  .body {
+    padding: 1.25rem;
+  }
+}

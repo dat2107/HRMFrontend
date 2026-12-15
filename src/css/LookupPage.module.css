@@ -362,3 +362,81 @@
   color: #111827;
   word-break: break-word;
 }
+
+.resultsHeader {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.resultsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Opaque background so scrolled cells do not show through the sticky column */
+.table td:first-child {
+  background: #fff;
+}
+
+.rejectModal {
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .searchCard {
+    padding: 1rem;
+  }
+
+  .searchGroup {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .searchRow > button {
+    width: 100%;
+  }
+
+  .uploadForm {
+    padding: 1rem;
+  }
+
+  .uploadGroup {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .fileInput {
+    width: 100%;
+  }
+
+  .resultsHeader {
+    padding: 0.75rem 1rem;
+  }
+
+  .resultsActions {
+    width: 100%;
+  }
+
+  .resultsActions > button {
+    flex: 1;
+    min-height: 40px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    min-width: 6rem;
+    max-width: 9rem;
+    white-space: normal;
+  }
+}

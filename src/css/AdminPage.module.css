@@ -341,3 +341,159 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.toolbarGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.selectAllMobile {
+  display: none;
+}
+
+.overlay {
+  z-index: 200;
+  padding: 1rem;
+}
+
+.modal {
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+/* ── Below laptop width the 9-column table hides its actions, so rows become cards ── */
+@media (max-width: 1279px) {
+  .tableWrapper {
+    background: none;
+    border: none;
+    overflow: visible;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.5rem 0;
+    margin-bottom: 0.75rem;
+  }
+
+  .table tr:hover td {
+    background: none;
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.375rem 1rem;
+    border-bottom: none;
+    overflow-wrap: anywhere;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-decoration: none;
+  }
+
+  .table td:empty {
+    display: none;
+  }
+
+  .table td > * {
+    grid-column: 2;
+  }
+
+  .oldVal {
+    text-decoration-line: line-through;
+  }
+
+  .actionBtns {
+    flex-direction: row;
+  }
+
+  .actionBtns button {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .dateCell {
+    white-space: normal;
+  }
+
+  .selectAllMobile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    color: #374151;
+  }
+}
+
+@media (max-width: 640px) {
+  .pageTitle {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .toolbarGroup {
+    width: 100%;
+  }
+
+  .toolbarGroup > button {
+    flex: 1;
+    min-height: 40px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+/* The row checkbox has no column label */
+@media (max-width: 1279px) {
+  .table td:not([data-label]) {
+    display: flex;
+  }
+
+  .table td:not([data-label])::before {
+    content: none;
+  }
+}
+
+/* Two or more cards per row when there is room */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .table tr {
+    margin-bottom: 0;
+  }
+}

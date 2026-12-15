@@ -154,8 +154,8 @@ export default function AdminPage() {
     <div>
       <h1 className={styles.pageTitle}>📋 {t('admin.title')}</h1>
 
-      <div className={styles.filterBar} style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <div className={styles.toolbar}>
+        <div className={styles.toolbarGroup}>
           {STATUS_FILTERS.map((f) => (
             <button
               key={f}
@@ -166,7 +166,7 @@ export default function AdminPage() {
             </button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className={styles.toolbarGroup}>
           <button className="btn-secondary" onClick={() => handleExport('excel')} disabled={exporting}>
             📊 {t('admin.exportExcel')}
           </button>
@@ -188,6 +188,17 @@ export default function AdminPage() {
             ❌ {t('admin.bulkReject')}
           </button>
         </div>
+      )}
+
+      {filter === 'PENDING' && !loading && pendingRequests.length > 0 && (
+        <label className={styles.selectAllMobile}>
+          <input
+            type="checkbox"
+            checked={selectedIds.length === pendingRequests.length}
+            onChange={toggleSelectAll}
+          />
+          {t('admin.selectAll')}
+        </label>
       )}
 
       {loading ? (
@@ -233,14 +244,16 @@ export default function AdminPage() {
                       )}
                     </td>
                   )}
-                  <td>
-                    <div className={styles.empName}>{req.employeeName}</div>
-                    <div className={styles.empId}>{req.employeeId}</div>
+                  <td data-label={t('admin.colEmployee')}>
+                    <div>
+                      <div className={styles.empName}>{req.employeeName}</div>
+                      <div className={styles.empId}>{req.employeeId}</div>
+                    </div>
                   </td>
-                  <td className={styles.fieldLabel}>{req.fieldLabel}</td>
-                  <td className={styles.oldVal}>{req.oldValue || '—'}</td>
-                  <td className={styles.newVal}>{req.newValue || '—'}</td>
-                  <td>
+                  <td className={styles.fieldLabel} data-label={t('admin.colField')}><span>{req.fieldLabel}</span></td>
+                  <td className={styles.oldVal} data-label={t('admin.colOldValue')}><span>{req.oldValue || '—'}</span></td>
+                  <td className={styles.newVal} data-label={t('admin.colNewValue')}><span>{req.newValue || '—'}</span></td>
+                  <td data-label={t('admin.colAttachment')}>
                     {req.fileUrl && req.fileUrl !== 'Không có tệp đính kèm' ? (
                       <a href={req.fileUrl} target="_blank" rel="noreferrer" className={styles.fileLink}>
                         🔗 {t('admin.viewFile')}
@@ -249,15 +262,17 @@ export default function AdminPage() {
                       <span className={styles.noFile}>{t('admin.noFile')}</span>
                     )}
                   </td>
-                  <td className={styles.dateCell}>{formatDate(req.createdAt)}</td>
-                  <td>
-                    {statusBadge(req.status)}
-                    {req.adminNote && (
-                      <div className={styles.adminNote}>💬 {req.adminNote}</div>
-                    )}
+                  <td className={styles.dateCell} data-label={t('admin.colSubmittedAt')}><span>{formatDate(req.createdAt)}</span></td>
+                  <td data-label={t('admin.colStatus')}>
+                    <div>
+                      {statusBadge(req.status)}
+                      {req.adminNote && (
+                        <div className={styles.adminNote}>💬 {req.adminNote}</div>
+                      )}
+                    </div>
                   </td>
                   {filter === 'PENDING' && (
-                    <td>
+                    <td data-label={t('admin.colActions')}>
                       {req.status === 'PENDING' && (
                         <div className={styles.actionBtns}>
                           <button
